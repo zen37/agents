@@ -2,6 +2,7 @@
 using Azure;
 using Azure.AI.OpenAI;
 using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
 using OpenAI.Chat;
 
 
@@ -12,12 +13,9 @@ var client = new AzureOpenAIClient(
     new Uri(settings.Endpoint),
     new AzureKeyCredential(settings.ApiKey));
 
-// Create agent
-AIAgent agent = client
-    .GetChatClient(settings.DeploymentName)
-    .AsAIAgent(
-        instructions: "You are a friendly assistant. Keep your answers brief.",
-        name: "HelloAgent");
+// Create agent (see HelloAgent.cs)
+AIAgent agent = HelloAgent.Create(
+    client.GetChatClient(settings.DeploymentName).AsIChatClient());
 
 // Example 1: Non-streaming response
 Console.WriteLine("=== Non-streaming ===");
