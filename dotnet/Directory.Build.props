@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)shared/AzureSettings.cs" Link="AzureSettings.cs" />
+  </ItemGroup>
+</Project>

@@ -4,27 +4,17 @@ using Azure.AI.OpenAI;
 using Microsoft.Agents.AI;
 using OpenAI.Chat;
 
-// Load .env from the current directory or parent directories
-DotNetEnv.Env.NoClobber().TraversePath().Load();
 
-// Read Azure OpenAI configuration
-var endpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT")
-    ?? throw new InvalidOperationException("Set AZURE_OPENAI_ENDPOINT");
-
-var apiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY")
-    ?? throw new InvalidOperationException("Set AZURE_OPENAI_API_KEY");
-
-var deploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME")
-    ?? "gpt-4o-mini";
+var settings = AzureSettings.Load();
 
 // Create Azure OpenAI client using API key
 var client = new AzureOpenAIClient(
-    new Uri(endpoint),
-    new AzureKeyCredential(apiKey));
+    new Uri(settings.Endpoint),
+    new AzureKeyCredential(settings.ApiKey));
 
 // Create agent
 AIAgent agent = client
-    .GetChatClient(deploymentName)
+    .GetChatClient(settings.DeploymentName)
     .AsAIAgent(
         instructions: "You are a friendly assistant. Keep your answers brief.",
         name: "HelloAgent");

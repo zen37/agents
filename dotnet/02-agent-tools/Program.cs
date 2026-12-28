@@ -6,14 +6,7 @@ using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using OpenAI.Chat;
 
-DotNetEnv.Env.NoClobber().TraversePath().Load();
-
-var endpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT")
-    ?? throw new InvalidOperationException("Set AZURE_OPENAI_ENDPOINT");
-var apiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY")
-    ?? throw new InvalidOperationException("Set AZURE_OPENAI_API_KEY");
-var deploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT_NAME")
-    ?? "gpt-4o-mini";
+var settings = AzureSettings.Load();
 
 [Description("Get the weather for a given location.")]
 static string GetWeather(
@@ -23,8 +16,8 @@ static string GetWeather(
     return $"The weather in {location} is cloudy with a high of 15°C.";
 }
 
-AIAgent agent = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(apiKey))
-    .GetChatClient(deploymentName)
+AIAgent agent = new AzureOpenAIClient(new Uri(settings.Endpoint), new AzureKeyCredential(settings.ApiKey))
+    .GetChatClient(settings.DeploymentName)
     .AsAIAgent(
         instructions: "You are a helpful assistant.",
         tools: [AIFunctionFactory.Create(GetWeather)]);
