@@ -25,3 +25,48 @@ The choice is between a complete response and a streamed one. Both are async.
 - answers are long
 
 Streaming can fail halfway, leaving a partial answer that your code has to handle.
+
+## Testing
+
+### Philosophy
+
+- **Test your own code, not the model.** Real model calls are slow, cost money and word things differently each run.
+- **Default tests run offline.** A fake `IChatClient` returns canned replies and records what it was sent.
+- **Keep samples easy to read.** Only change a sample as much as testing it requires.
+
+### How it's done here
+
+So far only `01-first-agent` has tests.
+
+- `dotnet/01-first-agent/HelloAgent.cs` creates the agent from any `IChatClient`. `Program.cs` passes it the Azure client, and the tests pass it a fake one.
+- `dotnet/tests/FirstAgent.Tests` compiles that file directly (a linked file, not a project reference).
+- The tests check the agent's name, the instructions and question sent to the model, the reply, and the order of streamed pieces.
+
+Run them from the repository root:
+
+```bash
+dotnet run --project dotnet/tests/FirstAgent.Tests
+```
+
+`dotnet test` would also need a `global.json` that opts in to Microsoft.Testing.Platform. This repo doesn't include one.
+
+The tests don't run `Program.cs`, so the Azure wiring and console output are not covered.
+
+### In a production application
+
+The idea is the same, with real projects instead of linked files:
+
+```
+src/MyApp.Agents/              agent definitions and tools (class library)
+src/MyApp.Api/                 startup, configuration, model client wiring
+tests/MyApp.Agents.Tests/      fake IChatClient, runs on every commit
+tests/MyApp.IntegrationTests/  real model, runs less often
+evals/MyApp.Evals/             scores answer quality
+```
+
+- **Wiring:** register the `IChatClient` with dependency injection and pass it to the agent, so tests can replace it.
+- **Unit tests:** cover tools, history storage, permissions and error handling. Avoid asserting exact prompt text if prompts change often (the sample test here does, to show what reaches the model).
+- **Integration tests:** make a few real calls and check what should always hold, such as which tool was called.
+- **Evals:** rerun a fixed set of questions when the prompt or model changes and compare scores, for example with `Microsoft.Extensions.AI.Evaluation`.
+- **CI:** build and run unit tests on every commit.
+- **Operations:** prefer managed identity to API keys, and add tracing, timeouts and retry limits.
