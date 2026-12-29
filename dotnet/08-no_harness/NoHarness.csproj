@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Everything comes from ../Directory.Build.props: no harness package -->
+</Project>

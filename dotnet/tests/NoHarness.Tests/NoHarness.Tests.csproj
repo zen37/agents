@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework and agent packages come from ../../Directory.Build.props -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../08-no_harness/Assistant.cs" Link="Assistant.cs" />
+    <Compile Include="../../08-no_harness/TodoList.cs" Link="TodoList.cs" />
+    <Compile Include="../../08-no_harness/AgentMode.cs" Link="AgentMode.cs" />
+    <Compile Include="../../08-no_harness/FileMemory.cs" Link="FileMemory.cs" />
+    <Compile Include="../Harness.Tests/ScriptedChatClient.cs" Link="ScriptedChatClient.cs" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+</Project>
