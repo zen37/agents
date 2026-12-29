@@ -36,12 +36,13 @@ Streaming can fail halfway, leaving a partial answer that your code has to handl
 
 ### How it's done here
 
-So far `01-first-agent` and `02-agent-tools` have tests. Both follow the same pattern.
+So far `01-first-agent`, `02-agent-tools` and `03-conversations` have tests. All follow the same pattern.
 
 - `dotnet/01-first-agent/HelloAgent.cs` creates the agent from any `IChatClient`. `Program.cs` passes it the Azure client, and the tests pass it a fake one.
 - `dotnet/tests/FirstAgent.Tests` compiles that file directly (a linked file, not a project reference).
 - The tests check the agent's name, the instructions and question sent to the model, the reply, and the order of streamed pieces.
 - `dotnet/02-agent-tools/WeatherAgent.cs` holds the weather tool and its agent, tested by `dotnet/tests/AgentTools.Tests`. The fake model asks for the tool, and the tests check that it runs and that its result goes back to the model.
+- `dotnet/03-conversations/ConversationAgent.cs` is tested by `dotnet/tests/Conversations.Tests`, which checks that a session sends earlier turns (including streamed replies) and that a run without one doesn't.
 
 Run them from the repository root:
 
@@ -53,9 +54,13 @@ dotnet run --project dotnet/tests/FirstAgent.Tests
 dotnet run --project dotnet/tests/AgentTools.Tests
 ```
 
+```bash
+dotnet run --project dotnet/tests/Conversations.Tests
+```
+
 `dotnet test` would also need a `global.json` that opts in to Microsoft.Testing.Platform. This repo doesn't include one.
 
-The tests don't run either `Program.cs`, so the Azure wiring and console output are not covered.
+The tests don't run any `Program.cs`, so the Azure wiring and console output are not covered.
 
 ### In a production application
 

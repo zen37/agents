@@ -2,15 +2,16 @@
 using Azure;
 using Azure.AI.OpenAI;
 using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
 using OpenAI.Chat;
 
 var settings = AzureSettings.Load();
 
-AIAgent agent = new AzureOpenAIClient(new Uri(settings.Endpoint), new AzureKeyCredential(settings.ApiKey))
-    .GetChatClient(settings.DeploymentName)
-    .AsAIAgent(
-        instructions: "You are a friendly assistant. Keep your answers brief.",
-        name: "ConversationAgent");
+// Create agent (see ConversationAgent.cs)
+AIAgent agent = ConversationAgent.Create(
+    new AzureOpenAIClient(new Uri(settings.Endpoint), new AzureKeyCredential(settings.ApiKey))
+        .GetChatClient(settings.DeploymentName)
+        .AsIChatClient());
 
 // The session holds the conversation history
 AgentSession session = await agent.CreateSessionAsync();
