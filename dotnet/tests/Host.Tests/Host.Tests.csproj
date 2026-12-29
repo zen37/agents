@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework and agent packages come from ../../Directory.Build.props -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- A project reference, not a linked file: the tests start the web app itself -->
+    <!-- AzureSettings already comes with the Host project -->
+    <Compile Remove="../../shared/AzureSettings.cs" />
+    <ProjectReference Include="../../09-host/Host.csproj" />
+    <Compile Include="../FirstAgent.Tests/FakeChatClient.cs" Link="FakeChatClient.cs" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+</Project>

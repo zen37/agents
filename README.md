@@ -36,7 +36,7 @@ Streaming can fail halfway, leaving a partial answer that your code has to handl
 
 ### How it's done here
 
-So far `01-first-agent`, `02-agent-tools`, `03-conversations`, `04-memory`, `05-persistence`, `06-workflows`, `07-harness` and `08-no_harness` have tests. All follow the same pattern.
+So far `01-first-agent`, `02-agent-tools`, `03-conversations`, `04-memory`, `05-persistence`, `06-workflows`, `07-harness`, `08-no_harness` and `09-host` have tests. All follow the same pattern.
 
 - `dotnet/01-first-agent/HelloAgent.cs` creates the agent from any `IChatClient`. `Program.cs` passes it the Azure client, and the tests pass it a fake one.
 - `dotnet/tests/FirstAgent.Tests` compiles that file directly (a linked file, not a project reference).
@@ -48,6 +48,7 @@ So far `01-first-agent`, `02-agent-tools`, `03-conversations`, `04-memory`, `05-
 - `dotnet/06-workflows/TextWorkflow.cs` is tested by `dotnet/tests/Workflows.Tests`: the order of the steps, what each returns and the final output. No model is involved, so there is no fake client.
 - `dotnet/07-harness/HarnessAssistant.cs` is tested by `dotnet/tests/Harness.Tests`: the tools offered to the model (no web search), streamed pieces, the session's earlier turn, the todo list carried into the next turn and where memory files are written. The tests keep those files in memory.
 - `dotnet/08-no_harness` does the work of 07 without the harness package: `Assistant.cs` is the tool loop, next to the todo, mode and file memory tools. `dotnet/tests/NoHarness.Tests` checks the loop and those tools.
+- `dotnet/09-host` is tested by `dotnet/tests/Host.Tests`, which starts the web app in memory with a fake model: the reply from `POST /chat`, what reaches the model, separate requests and a body that is not JSON.
 
 #### Why each sample has an extra file
 
@@ -63,6 +64,8 @@ A test can't call code written as top-level statements in `Program.cs`, and that
 | 06 | `TextWorkflow.cs` | workflow steps and wiring |
 | 07 | `HarnessAssistant.cs` | harness agent and its options |
 | 08 | `Assistant.cs`, `TodoList.cs`, `AgentMode.cs`, `FileMemory.cs` | tool loop and its tools |
+
+09 has no extra file: a web app can be started by a test, which then swaps the registered `IChatClient` for a fake one.
 
 This was a one-time change. The main flow is still in `Program.cs`: settings, the Azure client, the questions and the output. You can edit that without touching the tests. Edit the extra file to change what it holds, and update its tests if they check what you changed.
 
@@ -100,9 +103,13 @@ dotnet run --project dotnet/tests/Harness.Tests
 dotnet run --project dotnet/tests/NoHarness.Tests
 ```
 
+```bash
+dotnet run --project dotnet/tests/Host.Tests
+```
+
 `dotnet test` would also need a `global.json` that opts in to Microsoft.Testing.Platform. This repo doesn't include one.
 
-The tests don't run any `Program.cs`, so the Azure wiring and console output are not covered.
+Only `Host.Tests` runs a `Program.cs`. The Azure connection and console output are not covered.
 
 ### In a production application
 
