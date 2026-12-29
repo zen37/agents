@@ -46,6 +46,20 @@ So far `01-first-agent`, `02-agent-tools`, `03-conversations`, `04-memory` and `
 - `dotnet/04-memory/VectorChatHistoryProvider.cs` is tested by `dotnet/tests/Memory.Tests`: the second turn receiving the first exchange, separate sessions, and resuming a saved session.
 - `dotnet/05-persistence/FileChatHistoryProvider.cs` is tested by `dotnet/tests/Persistence.Tests`: history order, resuming from the saved file and separate sessions. Each test runs in its own temporary folder.
 
+#### Why each sample has an extra file
+
+A test can't call code written as top-level statements in `Program.cs`, and that code connects to the real Azure client. So the part under test was moved into a class of its own:
+
+| Sample | Extra file | What it holds |
+|---|---|---|
+| 01 | `HelloAgent.cs` | agent name and instructions |
+| 02 | `WeatherAgent.cs` | agent and its weather tool |
+| 03 | `ConversationAgent.cs` | agent name and instructions |
+| 04 | `VectorChatHistoryProvider.cs` | chat history in a vector store |
+| 05 | `FileChatHistoryProvider.cs` | chat history in a file |
+
+This was a one-time change. The main flow is still in `Program.cs`: settings, the Azure client, the questions and the output. You can edit that without touching the tests. Edit the extra file to change what it holds, and update its tests if they check what you changed.
+
 Run them from the repository root:
 
 ```bash
