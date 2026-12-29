@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework and agent packages come from ../../Directory.Build.props -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../05-persistence/FileChatHistoryProvider.cs" Link="FileChatHistoryProvider.cs" />
+    <Compile Include="../FirstAgent.Tests/FakeChatClient.cs" Link="FakeChatClient.cs" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+</Project>
