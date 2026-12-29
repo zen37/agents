@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework and agent packages come from ../../Directory.Build.props -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <!-- MAAI001: the harness file store types are experimental -->
+    <NoWarn>$(NoWarn);MAAI001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../07-harness/HarnessAssistant.cs" Link="HarnessAssistant.cs" />
+    <PackageReference Include="Microsoft.Agents.AI.Harness" Version="1.29.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+</Project>
