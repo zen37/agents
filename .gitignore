@@ -3,6 +3,8 @@
 # =========================
 **/bin/
 **/obj/
+# Notes the harness agent writes while running
+**/agent-file-memory/
 *.user
 *.suo
 .vs/
