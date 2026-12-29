@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework and agent packages come from ../../Directory.Build.props -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../04-memory/VectorChatHistoryProvider.cs" Link="VectorChatHistoryProvider.cs" />
+    <PackageReference Include="CommunityToolkit.VectorData.InMemory" Version="1.0.2" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+</Project>
