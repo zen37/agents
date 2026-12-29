@@ -36,7 +36,7 @@ Streaming can fail halfway, leaving a partial answer that your code has to handl
 
 ### How it's done here
 
-So far `01-first-agent`, `02-agent-tools`, `03-conversations`, `04-memory` and `05-persistence` have tests. All follow the same pattern.
+So far `01-first-agent`, `02-agent-tools`, `03-conversations`, `04-memory`, `05-persistence` and `06-workflows` have tests. All follow the same pattern.
 
 - `dotnet/01-first-agent/HelloAgent.cs` creates the agent from any `IChatClient`. `Program.cs` passes it the Azure client, and the tests pass it a fake one.
 - `dotnet/tests/FirstAgent.Tests` compiles that file directly (a linked file, not a project reference).
@@ -45,6 +45,7 @@ So far `01-first-agent`, `02-agent-tools`, `03-conversations`, `04-memory` and `
 - `dotnet/03-conversations/ConversationAgent.cs` is tested by `dotnet/tests/Conversations.Tests`, which checks that a session sends earlier turns (including streamed replies) and that a run without one doesn't.
 - `dotnet/04-memory/VectorChatHistoryProvider.cs` is tested by `dotnet/tests/Memory.Tests`: the second turn receiving the first exchange, separate sessions, and resuming a saved session.
 - `dotnet/05-persistence/FileChatHistoryProvider.cs` is tested by `dotnet/tests/Persistence.Tests`: history order, resuming from the saved file and separate sessions. Each test runs in its own temporary folder.
+- `dotnet/06-workflows/TextWorkflow.cs` is tested by `dotnet/tests/Workflows.Tests`: the order of the steps, what each returns and the final output. No model is involved, so there is no fake client.
 
 #### Why each sample has an extra file
 
@@ -57,6 +58,7 @@ A test can't call code written as top-level statements in `Program.cs`, and that
 | 03 | `ConversationAgent.cs` | agent name and instructions |
 | 04 | `VectorChatHistoryProvider.cs` | chat history in a vector store |
 | 05 | `FileChatHistoryProvider.cs` | chat history in a file |
+| 06 | `TextWorkflow.cs` | workflow steps and wiring |
 
 This was a one-time change. The main flow is still in `Program.cs`: settings, the Azure client, the questions and the output. You can edit that without touching the tests. Edit the extra file to change what it holds, and update its tests if they check what you changed.
 
@@ -80,6 +82,10 @@ dotnet run --project dotnet/tests/Memory.Tests
 
 ```bash
 dotnet run --project dotnet/tests/Persistence.Tests
+```
+
+```bash
+dotnet run --project dotnet/tests/Workflows.Tests
 ```
 
 `dotnet test` would also need a `global.json` that opts in to Microsoft.Testing.Platform. This repo doesn't include one.
